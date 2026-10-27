@@ -1,8 +1,10 @@
 package com.zybooks.zagshot
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.ContextMenu
 import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -28,6 +30,24 @@ class MainActivity : AppCompatActivity() {
 //        return super.onCreateOptionsMenu(menu)
         menuInflater.inflate(R.menu.context_menu, menu)
         return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+//        return super.onOptionsItemSelected(item)
+        return when (item.itemId){
+            R.id.action_calendar -> {
+                val intent = Intent(this, CalendarView::class.java)
+                startActivity(intent)
+                true
+            }
+            R.id.action_hint -> {
+                true
+            }
+            R.id.action_settings -> {
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
 }
