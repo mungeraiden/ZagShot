@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">ZagShot</string>
+    <string name="placeholder_prompt">Placeholder prompt</string>
+    <string name="placeholder_streak">Placeholder day streak!!</string>
 </resources>

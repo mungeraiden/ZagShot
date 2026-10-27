@@ -1,19 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    android:orientation="vertical"
+    android:id="@+id/main"
+    android:gravity="center_horizontal"
+    >
 
+    <com.google.android.material.appbar.MaterialToolbar
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:id="@+id/top_app_bar"
+        app:title="ZAGSHOT"
+        android:background="?attr/colorPrimary"
+        app:titleTextColor="@color/white"
+        />
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Hello World!"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:id="@+id/streak_display"
+        android:layout_margin="@dimen/streak_margin"
+        android:text="@string/placeholder_streak"
+        android:textSize="@dimen/streak_text_size"
+        />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:id="@+id/daily_prompt_display"
+        android:text="@string/placeholder_prompt"
+        />
+    <Button
+        android:layout_marginTop="@dimen/camera_btn_margin"
+        android:layout_width="@dimen/camera_btn_width"
+        android:layout_height="@dimen/camera_btn_height"
+        android:id="@+id/camera_button"
+        android:drawableTop="@drawable/camera_icon"
+        android:gravity="center"
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        />
+
+
+</LinearLayout>
