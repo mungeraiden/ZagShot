@@ -13,4 +13,5 @@
     <string name="location_access">Location access</string>
     <string name="notifications">Notifications</string>
     <string name="camera_access">Camera access</string>
+    <string name="date_placeholder">date placeholder</string>
 </resources>

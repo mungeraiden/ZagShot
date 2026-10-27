@@ -1,6 +1,8 @@
 package com.zybooks.zagshot
 
+import android.content.Intent
 import android.os.Bundle
+import android.widget.CalendarView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -16,5 +18,16 @@ class CalendarView : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        val calendar = findViewById<android.widget.CalendarView>(R.id.calendar)
+
+        calendar.setOnDateChangeListener { _, year, month, day ->
+            val selectDate = "${month +1}/$day/$year"
+            val intent = Intent(this, DateView::class.java)
+            intent.putExtra("select_date", selectDate)
+            startActivity(intent)
+        }
+
     }
+
+
 }
