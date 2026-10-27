@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:id="@+id/top_app_bar"
-        app:title="ZAGSHOT"
+        app:title="@string/app_title"
         android:background="?attr/colorPrimary"
         app:titleTextColor="@color/white"
         />
