@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.appbar.MaterialToolbar
 
 class CalendarView : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,6 +26,16 @@ class CalendarView : AppCompatActivity() {
             val intent = Intent(this, DateView::class.java)
             intent.putExtra("select_date", selectDate)
             startActivity(intent)
+        }
+
+        val toolbar: MaterialToolbar = findViewById(R.id.top_app_bar)
+
+        toolbar.setNavigationIcon(
+            androidx.appcompat.R.drawable.abc_ic_ab_back_material
+        )
+
+        toolbar.setNavigationOnClickListener {
+            finish()
         }
 
     }

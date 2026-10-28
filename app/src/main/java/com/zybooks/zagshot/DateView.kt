@@ -6,6 +6,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.appbar.MaterialToolbar
 
 class DateView : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,7 +21,16 @@ class DateView : AppCompatActivity() {
 
         val date = intent.getStringExtra("select_date")
 
-        val dateDisplay = findViewById<TextView>(R.id.date_display)
-        dateDisplay.text = date
+        val dateDisplay = findViewById<MaterialToolbar>(R.id.top_app_bar)
+        dateDisplay.title = date
+
+
+        dateDisplay.setNavigationIcon(
+            androidx.appcompat.R.drawable.abc_ic_ab_back_material
+        )
+
+        dateDisplay.setNavigationOnClickListener {
+            finish()
+        }
     }
 }
