@@ -37,8 +37,9 @@ class SettingsActivity : AppCompatActivity() {
             finish()
         }
 
-        val darkModeSwitch : SwitchCompat = findViewById(R.id.dark_mode_switch)
-        darkModeSwitch.isChecked = AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_YES
+        val darkModeSwitch: SwitchCompat = findViewById(R.id.dark_mode_switch)
+        darkModeSwitch.isChecked =
+            AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_YES
 
 
         darkModeSwitch.setOnCheckedChangeListener { _, isChecked ->
@@ -61,13 +62,19 @@ class SettingsActivity : AppCompatActivity() {
 
         locationSwitch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
-                val hasPermission =
+                val hasFinePermission =
                     ContextCompat.checkSelfPermission(
                         this,
                         Manifest.permission.ACCESS_FINE_LOCATION
                     ) == PackageManager.PERMISSION_GRANTED
 
-                if (hasPermission) {
+                val hasCoarsePermission =
+                    ContextCompat.checkSelfPermission(
+                        this,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                if (hasFinePermission || hasCoarsePermission) {
                     locationSwitch.isChecked = true
                 } else {
                     locationPermissionLauncher.launch(
@@ -78,13 +85,8 @@ class SettingsActivity : AppCompatActivity() {
                     )
                 }
             } else {
+                // Location use is disabled in the app.
                 locationSwitch.isChecked = false
-
-                val intent = Intent(
-                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.fromParts("package", packageName, null)
-                )
-                startActivity(intent)
             }
         }
     }
