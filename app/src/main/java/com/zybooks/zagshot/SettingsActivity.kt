@@ -89,6 +89,72 @@ class SettingsActivity : AppCompatActivity() {
                 locationSwitch.isChecked = false
             }
         }
+
+        val notificationsSwitch: SwitchCompat =
+            findViewById(R.id.notifications_switch)
+
+        notificationsSwitch.isChecked =
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+            } else {
+                true
+            }
+
+        notificationsSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                    if (ContextCompat.checkSelfPermission(
+                            this,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                    ) {
+                        notificationsSwitch.isChecked = true
+                    } else {
+                        notificationPermissionLauncher.launch(
+                            Manifest.permission.POST_NOTIFICATIONS
+                        )
+                    }
+                } else {
+                    notificationsSwitch.isChecked = true
+                }
+            } else {
+                // Notifications are disabled in the app.
+                notificationsSwitch.isChecked = false
+            }
+        }
+
+        val cameraSwitch: SwitchCompat =
+            findViewById(R.id.camera_switch)
+
+        cameraSwitch.isChecked =
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+
+        cameraSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                val hasPermission =
+                    ContextCompat.checkSelfPermission(
+                        this,
+                        Manifest.permission.CAMERA
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                if (hasPermission) {
+                    cameraSwitch.isChecked = true
+                } else {
+                    cameraPermissionLauncher.launch(
+                        Manifest.permission.CAMERA
+                    )
+                }
+            } else {
+                // Camera use is disabled in the app.
+                cameraSwitch.isChecked = false
+            }
+        }
     }
 
     private val locationPermissionLauncher =
@@ -105,5 +171,25 @@ class SettingsActivity : AppCompatActivity() {
                 permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
 
             locationSwitch.isChecked = fineGranted || coarseGranted
+        }
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            val notificationsSwitch: SwitchCompat =
+                findViewById(R.id.notifications_switch)
+
+            notificationsSwitch.isChecked = isGranted
+        }
+
+    private val cameraPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            val cameraSwitch: SwitchCompat =
+                findViewById(R.id.camera_switch)
+
+            cameraSwitch.isChecked = isGranted
         }
 }
