@@ -6,6 +6,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.appbar.MaterialToolbar
 
 class DateView : AppCompatActivity() {
@@ -31,6 +34,16 @@ class DateView : AppCompatActivity() {
 
         dateDisplay.setNavigationOnClickListener {
             finish()
+        }
+
+        val mapFragment = supportFragmentManager.findFragmentById(R.id.old_location_map) as SupportMapFragment
+
+        mapFragment.getMapAsync { map ->
+            val location = LatLng(47.665830676570074, -117.39907740205938)
+
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 15f))
+
+            map.uiSettings.isZoomControlsEnabled = true
         }
     }
 }

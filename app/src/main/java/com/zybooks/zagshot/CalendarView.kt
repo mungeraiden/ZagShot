@@ -20,6 +20,7 @@ class CalendarView : AppCompatActivity() {
             insets
         }
         val calendar = findViewById<android.widget.CalendarView>(R.id.calendar)
+        calendar.maxDate = System.currentTimeMillis()
 
         calendar.setOnDateChangeListener { _, year, month, day ->
             val selectDate = "${month +1}/$day/$year"

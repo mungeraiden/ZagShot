@@ -8,7 +8,11 @@
 <!--    tools:context=".DateView">-->
 
 <!--</androidx.constraintlayout.widget.ConstraintLayout>-->
-
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -24,8 +28,21 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/colorPrimary"
-        app:title="Photo History"
+        app:title="@string/photo_history"
         app:titleTextColor="@color/white"
         app:navigationIcon="?attr/homeAsUpIndicator" />
+    <ImageView
+        android:id="@+id/display_old_photo"
+        android:layout_width="@dimen/old_photo_width"
+        android:layout_height="@dimen/old_photo_height"
+        android:layout_margin="@dimen/old_photo_margin"
+        />
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/old_location_map"
+        android:layout_width="@dimen/old_photo_width"
+        android:layout_height="300dp"
+        />
+
 
 </LinearLayout>
+</ScrollView>
