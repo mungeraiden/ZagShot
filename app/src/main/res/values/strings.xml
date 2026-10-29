@@ -14,4 +14,5 @@
     <string name="notifications">Notifications</string>
     <string name="camera_access">Camera access</string>
     <string name="date_placeholder">date placeholder</string>
+    <string name="default_prompt">Take a photo in front of the Gonzaga Bulldog Statue</string>
 </resources>

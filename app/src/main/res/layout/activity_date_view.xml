@@ -36,11 +36,20 @@
         android:layout_width="@dimen/old_photo_width"
         android:layout_height="@dimen/old_photo_height"
         android:layout_margin="@dimen/old_photo_margin"
+        android:src="@drawable/missed_photo_graphic"
         />
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/old_location_map"
-        android:layout_width="@dimen/old_photo_width"
+    <TextView
+        android:layout_width="360dp"
+        android:layout_height="wrap_content"
+        android:text="@string/default_prompt"
+        android:layout_marginBottom="@dimen/old_photo_margin"
+        android:textSize="20sp"
+        />
+
+    <WebView
+        android:layout_width="360dp"
         android:layout_height="300dp"
+        android:id="@+id/old_location_map"
         />
 
 

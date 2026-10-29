@@ -36,14 +36,15 @@ class DateView : AppCompatActivity() {
             finish()
         }
 
-        val mapFragment = supportFragmentManager.findFragmentById(R.id.old_location_map) as SupportMapFragment
 
-        mapFragment.getMapAsync { map ->
-            val location = LatLng(47.665830676570074, -117.39907740205938)
+        val map = findViewById<android.webkit.WebView>(R.id.old_location_map)
 
-            map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 15f))
+        map.settings.javaScriptEnabled = true
+        map.webViewClient = android.webkit.WebViewClient()
 
-            map.uiSettings.isZoomControlsEnabled = true
-        }
+        map.loadUrl(    "https://www.openstreetmap.org/export/embed.html" +
+                "?bbox=-117.4100%2C47.6590%2C-117.3880%2C47.6730" +
+                "&layer=mapnik" +
+                "&marker=47.6658307%2C-117.3990774")
     }
 }
