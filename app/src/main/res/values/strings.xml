@@ -15,4 +15,7 @@
     <string name="camera_access">Camera access</string>
     <string name="date_placeholder">date placeholder</string>
     <string name="default_prompt">Take a photo in front of the Gonzaga Bulldog Statue</string>
+    <string name="current_hint">Current hint of the day will appear here.</string>
+    <string name="reveal_hint">Reveal Hint</string>
+    <string name="lightbulb">💡</string>
 </resources>

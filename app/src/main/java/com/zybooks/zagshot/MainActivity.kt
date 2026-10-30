@@ -41,6 +41,8 @@ class MainActivity : AppCompatActivity() {
                 true
             }
             R.id.action_hint -> {
+                val intent = Intent(this, HintActivity::class.java)
+                startActivity(intent)
                 true
             }
             R.id.action_settings -> {
