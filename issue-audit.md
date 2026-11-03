@@ -1,7 +1,6 @@
 # Zagshot - Issue Audit
 
 <!-- Issue 1 -->
-
 ## 1. Toolbar Darkmode Issue
 
 **Issue:**  The tool bar button is not visible when dark mode is activated.
@@ -16,7 +15,6 @@
 **Planned Fix:** Update the toolbar colors, text, and icons to properly match both light and dark themes.
 
 <!-- Issue 2 -->
-
 ## 2. Camera Button Implementation Issue
 
 **Issue:**  The tool bar button is not visible when dark mode is activated.
@@ -47,4 +45,4 @@
 <!-- Enchancment 1 -->
 ## 1. Color and theme enhancment
 
-**Planned Fix:** Change overall color theme of the app to match Gonzaga University colors. We are going for a look similar to the canvas app. The dark would maintian the same blue, white, and red look just with darker colors. We also plan on changing the button icons to have a cleaner look that is more on theme in both the action bar and on the main activity page. 
+**Planned Fix:** Change overall color theme of the app to match Gonzaga University colors. We are going for a look similar to the canvas app. The dark would maintian the same blue, white, and red look just with darker colors. We also plan on changing the button icons to have a cleaner look that is more on theme in both the action bar and on the main activity page.
