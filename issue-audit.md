@@ -30,6 +30,7 @@
 **Planned Fix:** Add a on click listner that starts a new activity leading the user to a camera.
 
 <!-- Issue 3 -->
+## 3. Date replecation issue
 
 **Issue:** When clicking on a calendar day, the same activity page appears regardless of which day is selected.
 
@@ -41,3 +42,9 @@
 **Likely Cause:** All calendar days currently navigate to the same default activity page instead of displaying day-specific information.
 
 **Planned Fix:** Implement functionality to display an individual activity page corresponding to the selected calendar day.
+
+
+<!-- Enchancment 1 -->
+## 1. Color and theme enhancment
+
+**Planned Fix:** Change overall color theme of the app to match Gonzaga University colors. We are going for a look similar to the canvas app. The dark would maintian the same blue, white, and red look just with darker colors. We also plan on changing the button icons to have a cleaner look that is more on theme in both the action bar and on the main activity page. 
