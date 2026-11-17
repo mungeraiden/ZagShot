@@ -3,5 +3,12 @@
     <style name="Base.Theme.ZagShot" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="android:windowBackground">@color/deeper_navy</item>
+        <item name="colorSurface">@color/navy_blue</item>
+        <item name="colorOnSurface">@color/off_white</item>
+        <item name="colorPrimary">@color/athletic_red</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/light_red</item>
+        <item name="colorOnSecondary">@color/deeper_navy</item>
     </style>
 </resources>
