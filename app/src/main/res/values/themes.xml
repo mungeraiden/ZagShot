@@ -10,6 +10,8 @@
         <item name="colorOnSecondary">@color/white</item>
         <item name="colorOnSurface">@color/navy_blue</item>
         <item name="colorSurface">@color/white</item>
+        <item name="fontFamily">@font/space_grotesk_regular</item>
+
     </style>
 
     <style name="Theme.ZagShot" parent="Base.Theme.ZagShot" />

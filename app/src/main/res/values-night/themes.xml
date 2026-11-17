@@ -10,5 +10,6 @@
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/light_red</item>
         <item name="colorOnSecondary">@color/deeper_navy</item>
+        <item name="fontFamily">@font/space_grotesk_regular</item>
     </style>
 </resources>
