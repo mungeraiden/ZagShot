@@ -11,10 +11,38 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.appbar.MaterialToolbar
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val photosFile = File(filesDir, "photos.csv")
+
+        if(!photosFile.exists()){
+            assets.open("photo_history/photos.csv").use { source ->
+                photosFile.outputStream().use { destination ->
+                    source.copyTo(destination)
+                }
+            }
+        }
+
+        val assetsImagePath = "photo_history/images"
+        val destinationDir = File(filesDir, "images")
+        destinationDir.mkdirs()
+
+        for(filename in assets.list(assetsImagePath).orEmpty()){
+            val destination = File(destinationDir, filename)
+
+            if(!destination.exists()){
+                assets.open("$assetsImagePath/$filename").use { source ->
+                    destination.outputStream().use { output ->
+                        source.copyTo(output)
+                    }
+                }
+            }
+        }
+
+
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
