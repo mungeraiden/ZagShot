@@ -1,0 +1,3 @@
+date,prompt,latitude,longitude
+2026-11-14,images/photo1.jpg,47.66783974707465, -117.40060468805734,fail
+2026-11-15,images/photo2.jpg,47.66783974707465, -117.40060468805734,pass

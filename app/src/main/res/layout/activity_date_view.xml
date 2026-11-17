@@ -40,6 +40,7 @@
         android:src="@drawable/missed_photo_graphic"
         />
     <TextView
+        android:id="@+id/prompt_daily_display"
         android:layout_width="360dp"
         android:layout_height="wrap_content"
         android:text="@string/default_prompt"

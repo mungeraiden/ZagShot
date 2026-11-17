@@ -16,7 +16,7 @@ import java.io.File
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val photosFile = File(filesDir, "photos.csv")
+        val photosFile = File(filesDir, "prompts.csv")
 
         if(!photosFile.exists()){
             assets.open("photo_history/photos.csv").use { source ->

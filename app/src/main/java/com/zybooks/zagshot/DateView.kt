@@ -1,6 +1,8 @@
 package com.zybooks.zagshot
 
+import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -10,6 +12,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.appbar.MaterialToolbar
+import java.io.File
 
 class DateView : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,15 +39,53 @@ class DateView : AppCompatActivity() {
             finish()
         }
 
+        val targetDateSplit = date?.split("/") ?: return
+        if(targetDateSplit.size != 3) return
+
+        val (month, day, year) = targetDateSplit
+        val targetDate = "$year-${month.padStart(2,'0')}-${day.padStart(2,'0')}"
+
+        val matchingPhoto = File(filesDir, "prompts.csv").bufferedReader().useLines { lines ->
+            lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
+                ?.let { line ->
+                    val (date, image, latitude, longitude, status) = line.split(",", limit = 5)
+                    PhotoEntry(date, image, latitude.toDouble(), longitude.toDouble(), status)
+                }
+
+        }
+
 
         val map = findViewById<android.webkit.WebView>(R.id.old_location_map)
 
         map.settings.javaScriptEnabled = true
         map.webViewClient = android.webkit.WebViewClient()
 
-        map.loadUrl(    "https://www.openstreetmap.org/export/embed.html" +
-                "?bbox=-117.4100%2C47.6590%2C-117.3880%2C47.6730" +
+        //todo change this from relying on the matching photo to the prompts csv data
+        val longitude = matchingPhoto!!.longitude
+        val latitude = matchingPhoto.latitude
+
+        val west = longitude - 0.011
+        val east = longitude + 0.011
+        val north = latitude + 0.007
+        val south = latitude - 0.007
+
+        val url = "https://www.openstreetmap.org/export/embed.html" +
+                "?bbox=${west}%2C${south}%2C${east}%2C${north}" +
                 "&layer=mapnik" +
-                "&marker=47.6658307%2C-117.3990774")
-    }
+                "&marker=$latitude%2C$longitude"
+        android.util.Log.d("ZagShotMap", "lat=$latitude, lon=$longitude, url=$url")
+        map.loadUrl(url)
+
+        val pic = findViewById<ImageView>(R.id.display_old_photo)
+        if(matchingPhoto != null){
+            val photoFile = File(filesDir, matchingPhoto.image)
+            val bitmap = BitmapFactory.decodeFile(photoFile.absolutePath)
+            pic.setImageBitmap(bitmap)
+        }else{
+            android.util.Log.d("ZagShotPhoto", "No CSV row matched date [$targetDate]")
+        }
+
+
+
+        }
 }
