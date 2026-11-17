@@ -13,7 +13,9 @@
         android:background="?attr/colorPrimary"
         app:title="Hint"
         app:titleTextColor="@android:color/white"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:navigationIcon="@drawable/back_arrow"
+        />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/hint_card"

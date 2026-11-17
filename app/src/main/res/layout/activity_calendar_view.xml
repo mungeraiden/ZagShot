@@ -16,7 +16,8 @@
         android:background="?attr/colorPrimary"
         app:title="Photo History"
         app:titleTextColor="@color/white"
-        app:navigationIcon="?attr/homeAsUpIndicator" />
+        app:navigationIcon="@drawable/back_arrow"
+        />
 
     <CalendarView
         android:id="@+id/calendar"

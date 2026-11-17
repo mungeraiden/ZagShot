@@ -4,13 +4,13 @@
     <item
         android:id="@+id/action_hint"
         android:title="@string/hint"
-        android:icon="@android:drawable/ic_menu_help"
+        android:icon="@drawable/hint"
         app:showAsAction="ifRoom"
         />
     <item
         android:id="@+id/action_calendar"
         android:title="@string/calendar"
-        android:icon="@android:drawable/ic_menu_my_calendar"
+        android:icon="@drawable/calendar"
         app:showAsAction="ifRoom"
         />
     <item

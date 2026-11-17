@@ -30,7 +30,8 @@
         android:background="?attr/colorPrimary"
         app:title="@string/photo_history"
         app:titleTextColor="@color/white"
-        app:navigationIcon="?attr/homeAsUpIndicator" />
+        app:navigationIcon="@drawable/back_arrow"
+        />
     <ImageView
         android:id="@+id/display_old_photo"
         android:layout_width="@dimen/old_photo_width"
