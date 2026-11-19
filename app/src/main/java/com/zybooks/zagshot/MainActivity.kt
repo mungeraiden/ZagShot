@@ -21,7 +21,7 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val photosFile = File(filesDir, "prompts.csv")
+        val photosFile = File(filesDir, "photos.csv")
 
         //creates the photos.csv in the files dir if it does not already exist
         if(!photosFile.exists()){

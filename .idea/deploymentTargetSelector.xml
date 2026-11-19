@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-10-29T15:32:05.330952608Z">
+        <DropdownSelection timestamp="2026-11-19T21:11:38.550159200Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=/home/aiden/.android/avd/Medium_Phone.avd" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\Braden\.android\avd\ZagShot.avd" />
             </handle>
           </Target>
         </DropdownSelection>
