@@ -6,18 +6,24 @@ import android.view.ContextMenu
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.appbar.MaterialToolbar
 import java.io.File
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val photosFile = File(filesDir, "prompts.csv")
 
+        //creates the photos.csv in the files dir if it does not already exist
         if(!photosFile.exists()){
             assets.open("photo_history/photos.csv").use { source ->
                 photosFile.outputStream().use { destination ->
@@ -26,10 +32,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+
         val assetsImagePath = "photo_history/images"
         val destinationDir = File(filesDir, "images")
         destinationDir.mkdirs()
-
+        //copies every photo in the assets folder into the files dir
         for(filename in assets.list(assetsImagePath).orEmpty()){
             val destination = File(destinationDir, filename)
 
@@ -52,6 +59,17 @@ class MainActivity : AppCompatActivity() {
         }
         val toolbar: MaterialToolbar = findViewById(R.id.top_app_bar)
         setSupportActionBar(toolbar)
+
+        val targetDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        val matchingDate = assets.open("prompts/prompts.csv").bufferedReader().useLines { lines ->
+            lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
+                ?.let { line ->
+                    val (date, prompt, latitude, longitude) = line.split(",", limit = 4)
+                    PromptEntry(date, prompt, latitude.toDouble(), longitude.toDouble(),)
+                }
+        }
+        val promptDisplay = findViewById<TextView>(R.id.daily_prompt_display)
+        promptDisplay.text = getString(R.string.placeholder_prompt, matchingDate!!.prompt)
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {

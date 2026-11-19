@@ -25,6 +25,7 @@ class DateView : AppCompatActivity() {
             insets
         }
 
+        //saves the date that was passed from the calendar view
         val date = intent.getStringExtra("select_date")
 
         val dateDisplay = findViewById<MaterialToolbar>(R.id.top_app_bar)
@@ -39,13 +40,15 @@ class DateView : AppCompatActivity() {
             finish()
         }
 
+        //takes the selected date and puts it into the format of date found in the csv
         val targetDateSplit = date?.split("/") ?: return
         if(targetDateSplit.size != 3) return
 
         val (month, day, year) = targetDateSplit
         val targetDate = "$year-${month.padStart(2,'0')}-${day.padStart(2,'0')}"
 
-        val matchingPhoto = File(filesDir, "prompts.csv").bufferedReader().useLines { lines ->
+        //opens the photos csv ignores the first line than searches until it finds the matching date and creates a new object containing all data stored in that line
+        val matchingPhoto = File(filesDir, "photos.csv").bufferedReader().useLines { lines ->
             lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
                 ?.let { line ->
                     val (date, image, latitude, longitude, status) = line.split(",", limit = 5)
@@ -60,14 +63,23 @@ class DateView : AppCompatActivity() {
         map.settings.javaScriptEnabled = true
         map.webViewClient = android.webkit.WebViewClient()
 
-        //todo change this from relying on the matching photo to the prompts csv data
-        val longitude = matchingPhoto!!.longitude
-        val latitude = matchingPhoto.latitude
+        //opens the prompts csv and searches for matching date and then saves all its lines data
+        val matchingDate = assets.open("prompts/prompts.csv").bufferedReader().useLines { lines ->
+            lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
+                ?.let { line ->
+                    val (date, prompt, latitude, longitude) = line.split(",", limit = 4)
+                    PromptEntry(date, prompt, latitude.toDouble(), longitude.toDouble(),)
+                }
+        }
 
-        val west = longitude - 0.011
-        val east = longitude + 0.011
-        val north = latitude + 0.007
-        val south = latitude - 0.007
+        //sets the coordinates to the proper location and the distance zoomed out on the map
+        val longitude = matchingDate!!.longitude
+        val latitude = matchingDate.latitude
+
+        val west = longitude - 0.003
+        val east = longitude + 0.003
+        val north = latitude + 0.001
+        val south = latitude - 0.001
 
         val url = "https://www.openstreetmap.org/export/embed.html" +
                 "?bbox=${west}%2C${south}%2C${east}%2C${north}" +
@@ -85,7 +97,9 @@ class DateView : AppCompatActivity() {
             android.util.Log.d("ZagShotPhoto", "No CSV row matched date [$targetDate]")
         }
 
+        val text = findViewById<TextView>(R.id.prompt_daily_display)
 
+        text.text = getString(R.string.default_prompt, matchingDate.prompt)
 
         }
 }
