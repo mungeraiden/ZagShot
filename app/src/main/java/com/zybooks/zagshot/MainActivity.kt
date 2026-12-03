@@ -17,8 +17,11 @@ import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
+import android.widget.Button
+import android.provider.MediaStore
 
 class MainActivity : AppCompatActivity() {
+    private lateinit var cameraButton: Button
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val photosFile = File(filesDir, "photos.csv")
@@ -52,6 +55,14 @@ class MainActivity : AppCompatActivity() {
 
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+
+        cameraButton = findViewById(R.id.camera_button)
+
+        cameraButton.setOnClickListener {
+            val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+            startActivity(cameraIntent)
+        }
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -89,7 +100,7 @@ class MainActivity : AppCompatActivity() {
             R.id.action_hint -> {
                 val intent = Intent(this, HintActivity::class.java)
                 startActivity(intent)
-                true
+                true    
             }
             R.id.action_settings -> {
                 val intent = Intent(this, SettingsActivity::class.java)
@@ -99,5 +110,7 @@ class MainActivity : AppCompatActivity() {
             else -> super.onOptionsItemSelected(item)
         }
     }
+
+
 
 }
