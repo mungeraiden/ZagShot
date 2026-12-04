@@ -18,12 +18,76 @@ import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 import android.widget.Button
-import android.provider.MediaStore
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
+import android.widget.Toast
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.FusedLocationProviderClient
+import android.annotation.SuppressLint
 
 class MainActivity : AppCompatActivity() {
     private lateinit var cameraButton: Button
+    private var currentPhotoFile: File? = null
+
+    private lateinit var fusedLocationClient: com.google.android.gms.location.FusedLocationProviderClient
+
+
+    private var targetLatitude = 0.0
+    private var targetLongitude = 0.0
+
+    private val takePictureLauncher =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            if (success) {
+                getCurrentLocation { latitude, longitude ->
+                    val results = FloatArray(1)
+
+                    android.location.Location.distanceBetween(
+                        latitude,
+                        longitude,
+                        targetLatitude,
+                        targetLongitude,
+                        results
+                    )
+
+                    val status = if (results[0] <= 30.48) "pass" else "fail"
+
+                    currentPhotoFile?.let { photoFile ->
+                        savePhotoToCsv(photoFile, latitude, longitude, status)
+                    }
+
+                    Toast.makeText(
+                        this,
+                        "Photo $status!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+
+            currentPhotoFile = null
+        }
+
+    private fun savePhotoToCsv(
+        photoFile: File,
+        latitude: Double,
+        longitude: Double,
+        status: String
+    ) {
+        val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        val imagePath = "images/${photoFile.name}"
+
+        val csvFile = File(filesDir, "photos.csv")
+
+        csvFile.appendText(
+            "$date,$imagePath,$latitude,$longitude,$status\n"
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         val photosFile = File(filesDir, "photos.csv")
 
         //creates the photos.csv in the files dir if it does not already exist
@@ -59,8 +123,7 @@ class MainActivity : AppCompatActivity() {
         cameraButton = findViewById(R.id.camera_button)
 
         cameraButton.setOnClickListener {
-            val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-            startActivity(cameraIntent)
+            checkLocationPermission()
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -79,6 +142,8 @@ class MainActivity : AppCompatActivity() {
                     PromptEntry(date, prompt, latitude.toDouble(), longitude.toDouble(),)
                 }
         }
+        targetLatitude = matchingDate!!.latitude
+        targetLongitude = matchingDate.longitude
         val promptDisplay = findViewById<TextView>(R.id.daily_prompt_display)
         promptDisplay.text = getString(R.string.placeholder_prompt, matchingDate!!.prompt)
     }
@@ -91,26 +156,77 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
 //        return super.onOptionsItemSelected(item)
-        return when (item.itemId){
+        return when (item.itemId) {
             R.id.action_calendar -> {
                 val intent = Intent(this, CalendarView::class.java)
                 startActivity(intent)
                 true
             }
+
             R.id.action_hint -> {
                 val intent = Intent(this, HintActivity::class.java)
                 startActivity(intent)
-                true    
+                true
             }
+
             R.id.action_settings -> {
                 val intent = Intent(this, SettingsActivity::class.java)
                 startActivity(intent)
                 true
             }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
 
+    private fun openCamera() {
+        val imagesDir = File(filesDir, "images")
+        imagesDir.mkdirs()
+
+        val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val photoFile = File(imagesDir, "photo_$timestamp.jpg")
+
+        currentPhotoFile = photoFile
+
+        val photoUri = FileProvider.getUriForFile(
+            this,
+            "$packageName.fileprovider",
+            photoFile
+        )
+
+        takePictureLauncher.launch(photoUri)
+    }
 
 
+    private fun checkLocationPermission() {
+        val fineLocation = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        )
+
+        val coarseLocation = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+
+        if (fineLocation == PackageManager.PERMISSION_GRANTED ||
+            coarseLocation == PackageManager.PERMISSION_GRANTED
+        ) {
+            openCamera()
+        } else {
+            Toast.makeText(this, "Enable location in Settings first.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun getCurrentLocation(onLocationReceived: (Double, Double) -> Unit) {
+        fusedLocationClient.lastLocation
+            .addOnSuccessListener { location ->
+                if (location != null) {
+                    onLocationReceived(location.latitude, location.longitude)
+                } else {
+                    Toast.makeText(this, "Unable to get location.", Toast.LENGTH_SHORT).show()
+                }
+            }
+    }
 }
