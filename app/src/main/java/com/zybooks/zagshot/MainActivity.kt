@@ -40,7 +40,11 @@ class MainActivity : AppCompatActivity() {
 
     private val takePictureLauncher =
         registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-            if (success) {
+
+            val photoFile = currentPhotoFile
+            currentPhotoFile = null
+
+            if (success && photoFile != null) {
                 getCurrentLocation { latitude, longitude ->
                     val results = FloatArray(1)
 
@@ -54,9 +58,7 @@ class MainActivity : AppCompatActivity() {
 
                     val status = if (results[0] <= 30.48) "pass" else "fail"
 
-                    currentPhotoFile?.let { photoFile ->
-                        savePhotoToCsv(photoFile, latitude, longitude, status)
-                    }
+                    savePhotoToCsv(photoFile, latitude, longitude, status)
 
                     Toast.makeText(
                         this,
@@ -65,8 +67,6 @@ class MainActivity : AppCompatActivity() {
                     ).show()
                 }
             }
-
-            currentPhotoFile = null
         }
 
     private fun savePhotoToCsv(
