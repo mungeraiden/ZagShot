@@ -31,8 +31,14 @@
         android:id="@+id/daily_prompt_display"
         android:text="@string/placeholder_prompt"
         />
+    <ImageView
+        android:id="@+id/today_photo"
+        android:layout_width="280dp"
+        android:layout_height="400dp"
+        android:layout_margin="@dimen/old_photo_margin"
+        android:src="@drawable/go_take_photo"
+        />
     <Button
-        android:layout_marginTop="@dimen/camera_btn_margin"
         android:layout_width="@dimen/camera_btn_width"
         android:layout_height="@dimen/camera_btn_height"
         android:id="@+id/camera_button"

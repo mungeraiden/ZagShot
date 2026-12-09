@@ -1,15 +1,30 @@
 package com.zybooks.zagshot
 
 import android.content.Intent
+import android.icu.util.Calendar
+import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.widget.CalendarView
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.EditedMediaItemSequence
+import androidx.media3.transformer.Transformer
 import com.google.android.material.appbar.MaterialToolbar
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class CalendarView : AppCompatActivity() {
+    @OptIn(UnstableApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -20,7 +35,24 @@ class CalendarView : AppCompatActivity() {
             insets
         }
         val calendar = findViewById<android.widget.CalendarView>(R.id.calendar)
-        calendar.maxDate = System.currentTimeMillis()
+        val targetDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+        //opens the photos csv ignores the first line than searches until it finds the matching date and creates a new object containing all data stored in that line
+        val matchingPhoto = File(filesDir, "photos.csv").bufferedReader().useLines { lines ->
+            lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
+                ?.let { line ->
+                    val (date, image, latitude, longitude, status) = line.split(",", limit = 5)
+                    PhotoEntry(date, image, latitude.toDouble(), longitude.toDouble(), status)
+                }
+
+        }
+        if(matchingPhoto != null) {
+            calendar.maxDate = System.currentTimeMillis()
+        }else{
+            val yesterday = Calendar.getInstance()
+            yesterday.add(Calendar.DAY_OF_MONTH, -1)
+            calendar.maxDate = yesterday.timeInMillis
+        }
 
         calendar.setOnDateChangeListener { _, year, month, day ->
             val selectDate = "${month +1}/$day/$year"
@@ -39,7 +71,29 @@ class CalendarView : AppCompatActivity() {
             finish()
         }
 
+        val photos = getPhotoFiles()
+        val photoCount = photos.size
+        Log.d("slideshow", "Photos found: $photoCount")
+
+        val clips = photos.map {photo ->
+            val mediaItem = MediaItem.Builder().setUri(Uri.fromFile(photo)).setImageDurationMs(2000).build()
+            EditedMediaItem.Builder(mediaItem).build()
+        }
+        val sequence = EditedMediaItemSequence.withVideoFrom(clips)
+        val composition = Composition.Builder(sequence).build()
+        val outputFile = File(cacheDir, "slideshow.mp4")
+        val transformer = Transformer.Builder(this).build()
+
+
     }
+
+    private fun getPhotoFiles(): List<File> {
+        val imagesFolder = File(filesDir,"images")
+        val files = imagesFolder.listFiles().orEmpty()
+        val photos = files.filter{ it.extension == "jpg"}
+        return photos
+    }
+
 
 
 }

@@ -27,6 +27,9 @@ import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.FusedLocationProviderClient
 import android.annotation.SuppressLint
+import android.graphics.BitmapFactory
+import android.util.Log
+import android.widget.ImageView
 
 class MainActivity : AppCompatActivity() {
     private lateinit var cameraButton: Button
@@ -146,6 +149,25 @@ class MainActivity : AppCompatActivity() {
         targetLongitude = matchingDate.longitude
         val promptDisplay = findViewById<TextView>(R.id.daily_prompt_display)
         promptDisplay.text = getString(R.string.placeholder_prompt, matchingDate!!.prompt)
+
+        val matchingPhoto = File(filesDir, "photos.csv").bufferedReader().useLines { lines ->
+            lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
+                ?.let { line ->
+                    val (date, image, latitude, longitude, status) = line.split(",", limit = 5)
+                    PhotoEntry(date, image, latitude.toDouble(), longitude.toDouble(), status)
+                }
+
+        }
+
+        val pic = findViewById<ImageView>(R.id.today_photo)
+        if(matchingPhoto != null){
+            val photoFile = File(filesDir, matchingPhoto.image)
+            val bitmap = BitmapFactory.decodeFile(photoFile.absolutePath)
+            pic.setImageBitmap(bitmap)
+        }else{
+            android.util.Log.d("ZagShotPhoto", "No CSV row matched date [$targetDate]")
+        }
+
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -212,9 +234,16 @@ class MainActivity : AppCompatActivity() {
         if (fineLocation == PackageManager.PERMISSION_GRANTED ||
             coarseLocation == PackageManager.PERMISSION_GRANTED
         ) {
-            openCamera()
+            val targetDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+            if (!File(filesDir, "photos.csv").bufferedReader().useLines { lines ->
+                    lines.drop(1).any { line -> line.substringBefore(",") == targetDate }}) {
+                openCamera()
+                }else{
+                Log.d("ZagShot", "photo for today already exists")
+                Toast.makeText(this, "Today's photo has already been taken.", Toast.LENGTH_SHORT).show()
+                }
         } else {
-            Toast.makeText(this, "Enable location in Settings first.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Enable location in Settings first", Toast.LENGTH_SHORT).show()
         }
     }
 

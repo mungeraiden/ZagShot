@@ -89,10 +89,12 @@ class DateView : AppCompatActivity() {
         map.loadUrl(url)
 
         val pic = findViewById<ImageView>(R.id.display_old_photo)
+        val result = findViewById<TextView>(R.id.challenge_result)
         if(matchingPhoto != null){
             val photoFile = File(filesDir, matchingPhoto.image)
             val bitmap = BitmapFactory.decodeFile(photoFile.absolutePath)
             pic.setImageBitmap(bitmap)
+            result.setText("Challenge " + matchingPhoto.status + "ed")
         }else{
             android.util.Log.d("ZagShotPhoto", "No CSV row matched date [$targetDate]")
         }
