@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.CalendarView
+import android.widget.VideoView
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
@@ -16,6 +17,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.EditedMediaItemSequence
+import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
 import com.google.android.material.appbar.MaterialToolbar
 import java.io.File
@@ -72,19 +74,30 @@ class CalendarView : AppCompatActivity() {
         }
 
         val photos = getPhotoFiles()
-        val photoCount = photos.size
-        Log.d("slideshow", "Photos found: $photoCount")
 
         val clips = photos.map {photo ->
-            val mediaItem = MediaItem.Builder().setUri(Uri.fromFile(photo)).setImageDurationMs(2000).build()
-            EditedMediaItem.Builder(mediaItem).build()
+            val mediaItem = MediaItem.Builder().setUri(Uri.fromFile(photo)).setImageDurationMs(1000).build()
+            EditedMediaItem.Builder(mediaItem).setFrameRate(30).build()
         }
         val sequence = EditedMediaItemSequence.withVideoFrom(clips)
         val composition = Composition.Builder(sequence).build()
         val outputFile = File(cacheDir, "slideshow.mp4")
-        val transformer = Transformer.Builder(this).build()
-
-
+        val slideshowVideo = findViewById<VideoView>(R.id.slideshow_video)
+        slideshowVideo.setOnClickListener {
+            slideshowVideo.seekTo(0)
+            slideshowVideo.start()
+        }
+        val transformer = Transformer.Builder(this).addListener(object : Transformer.Listener {
+            override fun onCompleted(
+                composition: Composition,
+                exportResult: ExportResult
+            ) {
+                super.onCompleted(composition, exportResult)
+                slideshowVideo.setOnPreparedListener { slideshowVideo.seekTo(1) }
+                slideshowVideo.setVideoPath(outputFile.absolutePath)
+            }
+        }).build()
+        transformer.start(composition, outputFile.absolutePath)
     }
 
     private fun getPhotoFiles(): List<File> {

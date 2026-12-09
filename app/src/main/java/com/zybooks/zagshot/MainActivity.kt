@@ -62,6 +62,7 @@ class MainActivity : AppCompatActivity() {
                     val status = if (results[0] <= 30.48) "pass" else "fail"
 
                     savePhotoToCsv(photoFile, latitude, longitude, status)
+                    refreshTodayPhoto()
 
                     Toast.makeText(
                         this,
@@ -150,6 +151,13 @@ class MainActivity : AppCompatActivity() {
         val promptDisplay = findViewById<TextView>(R.id.daily_prompt_display)
         promptDisplay.text = getString(R.string.placeholder_prompt, matchingDate!!.prompt)
 
+        refreshTodayPhoto()
+
+    }
+
+    private fun refreshTodayPhoto(){
+        val pic = findViewById<ImageView>(R.id.today_photo)
+        val targetDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         val matchingPhoto = File(filesDir, "photos.csv").bufferedReader().useLines { lines ->
             lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
                 ?.let { line ->
@@ -159,7 +167,6 @@ class MainActivity : AppCompatActivity() {
 
         }
 
-        val pic = findViewById<ImageView>(R.id.today_photo)
         if(matchingPhoto != null){
             val photoFile = File(filesDir, matchingPhoto.image)
             val bitmap = BitmapFactory.decodeFile(photoFile.absolutePath)
@@ -167,7 +174,6 @@ class MainActivity : AppCompatActivity() {
         }else{
             android.util.Log.d("ZagShotPhoto", "No CSV row matched date [$targetDate]")
         }
-
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
