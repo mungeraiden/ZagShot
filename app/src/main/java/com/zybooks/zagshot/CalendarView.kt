@@ -48,6 +48,7 @@ class CalendarView : AppCompatActivity() {
                 }
 
         }
+
         if(matchingPhoto != null) {
             calendar.maxDate = System.currentTimeMillis()
         }else{

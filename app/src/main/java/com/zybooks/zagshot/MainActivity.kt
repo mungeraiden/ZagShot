@@ -28,8 +28,10 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.FusedLocationProviderClient
 import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
+import android.icu.util.Calendar
 import android.util.Log
 import android.widget.ImageView
+import org.w3c.dom.Text
 
 class MainActivity : AppCompatActivity() {
     private lateinit var cameraButton: Button
@@ -62,6 +64,7 @@ class MainActivity : AppCompatActivity() {
                     val status = if (results[0] <= 30.48) "pass" else "fail"
 
                     savePhotoToCsv(photoFile, latitude, longitude, status)
+                    updateStreak()
                     refreshTodayPhoto()
 
                     Toast.makeText(
@@ -92,6 +95,16 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
+        val streakFile = File(filesDir, "streak.csv")
+        if(!streakFile.exists()){
+            assets.open("streakFolder/streak.csv").use { source ->
+                streakFile.outputStream().use { destination ->
+                    source.copyTo(destination)
+                }
+            }
+        }
+
         val photosFile = File(filesDir, "photos.csv")
 
         //creates the photos.csv in the files dir if it does not already exist
@@ -151,10 +164,39 @@ class MainActivity : AppCompatActivity() {
         val promptDisplay = findViewById<TextView>(R.id.daily_prompt_display)
         promptDisplay.text = getString(R.string.placeholder_prompt, matchingDate!!.prompt)
 
-        refreshTodayPhoto()
+        val yesterday = java.util.Calendar.getInstance()
+        yesterday.add(Calendar.DAY_OF_MONTH,-1)
+        val targetYesterday = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(yesterday.time)
 
+        val matchingToday = File(filesDir, "photos.csv").bufferedReader().useLines { lines ->
+            lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
+        }
+        val matchingYesterdate = File(filesDir, "photos.csv").bufferedReader().useLines { lines ->
+            lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
+        }
+        val streak = findViewById<TextView>(R.id.streak_display)
+        if(matchingToday == null && matchingYesterdate == null ){
+            val csvFile = File(filesDir, "streak.csv")
+            csvFile.writeText("0")
+            streak.setText("Take today's photo to start your streak")
+        }else{
+            val csvFile = File(filesDir, "streak.csv")
+            val streak = findViewById<TextView>(R.id.streak_display)
+            val streakNum = csvFile.readText().trim()
+            streak.setText("You have a " + streakNum + " day streak")
+        }
+        refreshTodayPhoto()
     }
 
+    private fun updateStreak(){
+        val csvFile = File(filesDir, "streak.csv")
+        val oldNum = csvFile.readText().trim().toInt()
+        csvFile.writeText((oldNum + 1).toString())
+
+        val streak = findViewById<TextView>(R.id.streak_display)
+        val streakNum = csvFile.readText().trim()
+        streak.setText("You have a " + streakNum + " day streak")
+    }
     private fun refreshTodayPhoto(){
         val pic = findViewById<ImageView>(R.id.today_photo)
         val targetDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
