@@ -172,7 +172,7 @@ class MainActivity : AppCompatActivity() {
             lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
         }
         val matchingYesterdate = File(filesDir, "photos.csv").bufferedReader().useLines { lines ->
-            lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
+            lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetYesterday }
         }
         val streak = findViewById<TextView>(R.id.streak_display)
         if(matchingToday == null && matchingYesterdate == null ){
