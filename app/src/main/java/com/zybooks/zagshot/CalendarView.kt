@@ -10,6 +10,7 @@ import android.widget.VideoView
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.media3.common.MediaItem
@@ -99,6 +100,21 @@ class CalendarView : AppCompatActivity() {
             }
         }).build()
         transformer.start(composition, outputFile.absolutePath)
+
+            slideshowVideo.setOnLongClickListener {
+                val imageFile = File(cacheDir, "slideshow.mp4")
+
+                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", imageFile)
+
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "video/mp4"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+
+                startActivity(Intent.createChooser(shareIntent, "Share Video"))
+            true
+        }
     }
 
     private fun getPhotoFiles(): List<File> {

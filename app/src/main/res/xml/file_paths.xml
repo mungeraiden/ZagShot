@@ -4,4 +4,7 @@
         name="images"
         path="images/"
         />
+    <cache-path
+        name="videos"
+        path="." />
 </paths>

@@ -185,6 +185,33 @@ class MainActivity : AppCompatActivity() {
             val streakNum = csvFile.readText().trim()
             streak.setText("You have a " + streakNum + " day streak")
         }
+
+        val pic = findViewById<ImageView>(R.id.today_photo)
+        pic.setOnLongClickListener {
+            val matchingPhoto = File(filesDir, "photos.csv").bufferedReader().useLines { lines ->
+                lines.drop(1).firstOrNull { line -> line.substringBefore(",") == targetDate }
+                    ?.let { line ->
+                        val (date, image, latitude, longitude, status) = line.split(",", limit = 5)
+                        PhotoEntry(date, image, latitude.toDouble(), longitude.toDouble(), status)
+                    }
+            }
+            val fileLocation = matchingPhoto?.image
+            if (matchingPhoto != null) {
+                val imageFile = File(filesDir, "images/$fileLocation")
+
+                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", imageFile)
+
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/*"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+
+                startActivity(Intent.createChooser(shareIntent, "Share Photo"))
+            }
+            true
+        }
+
         refreshTodayPhoto()
     }
 

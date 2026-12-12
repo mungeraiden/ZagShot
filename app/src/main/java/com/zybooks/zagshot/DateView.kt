@@ -1,11 +1,13 @@
 package com.zybooks.zagshot
 
+import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -103,5 +105,25 @@ class DateView : AppCompatActivity() {
 
         text.text = getString(R.string.default_prompt, matchingDate.prompt)
 
+
+        pic.setOnLongClickListener {
+            val fileLocation = matchingPhoto?.image
+            if (matchingPhoto != null) {
+                val imageFile = File(filesDir, "images/$fileLocation")
+
+                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", imageFile)
+
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/*"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+
+                startActivity(Intent.createChooser(shareIntent, "Share Photo"))
+            }
+            true
         }
+
+        }
+
 }
