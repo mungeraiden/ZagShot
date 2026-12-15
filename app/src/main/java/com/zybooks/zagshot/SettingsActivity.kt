@@ -94,35 +94,32 @@ class SettingsActivity : AppCompatActivity() {
             findViewById(R.id.notifications_switch)
 
         notificationsSwitch.isChecked =
-            if (android.os.Build.VERSION.SDK_INT >= 33) {
-                ContextCompat.checkSelfPermission(
-                    this,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED
-            } else {
-                true
-            }
+            DailyReminderScheduler.isEnabled(this) &&
+                    (
+                            android.os.Build.VERSION.SDK_INT < 33 ||
+                                    ContextCompat.checkSelfPermission(
+                                        this,
+                                        Manifest.permission.POST_NOTIFICATIONS
+                                    ) == PackageManager.PERMISSION_GRANTED
+                            )
 
         notificationsSwitch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
-                if (android.os.Build.VERSION.SDK_INT >= 33) {
-                    if (ContextCompat.checkSelfPermission(
-                            this,
-                            Manifest.permission.POST_NOTIFICATIONS
-                        ) == PackageManager.PERMISSION_GRANTED
-                    ) {
-                        notificationsSwitch.isChecked = true
-                    } else {
-                        notificationPermissionLauncher.launch(
-                            Manifest.permission.POST_NOTIFICATIONS
-                        )
-                    }
+                if (
+                    android.os.Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(
+                        this,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    notificationPermissionLauncher.launch(
+                        Manifest.permission.POST_NOTIFICATIONS
+                    )
                 } else {
-                    notificationsSwitch.isChecked = true
+                    DailyReminderScheduler.setEnabled(this, true)
                 }
             } else {
-                // Notifications are disabled in the app.
-                notificationsSwitch.isChecked = false
+                DailyReminderScheduler.setEnabled(this, false)
             }
         }
 
@@ -181,8 +178,13 @@ class SettingsActivity : AppCompatActivity() {
                 findViewById(R.id.notifications_switch)
 
             notificationsSwitch.isChecked = isGranted
-        }
 
+            if (isGranted) {
+                DailyReminderScheduler.setEnabled(this, true)
+            } else {
+                DailyReminderScheduler.setEnabled(this, false)
+            }
+        }
     private val cameraPermissionLauncher =
         registerForActivityResult(
             ActivityResultContracts.RequestPermission()
