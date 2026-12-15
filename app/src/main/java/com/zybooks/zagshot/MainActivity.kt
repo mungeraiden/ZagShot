@@ -32,7 +32,7 @@ import android.icu.util.Calendar
 import android.util.Log
 import android.widget.ImageView
 import org.w3c.dom.Text
-
+import com.google.android.gms.location.Priority
 class MainActivity : AppCompatActivity() {
     private lateinit var cameraButton: Button
     private var currentPhotoFile: File? = null
@@ -332,13 +332,16 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("MissingPermission")
     private fun getCurrentLocation(onLocationReceived: (Double, Double) -> Unit) {
-        fusedLocationClient.lastLocation
-            .addOnSuccessListener { location ->
-                if (location != null) {
-                    onLocationReceived(location.latitude, location.longitude)
-                } else {
-                    Toast.makeText(this, "Unable to get location.", Toast.LENGTH_SHORT).show()
-                }
+        fusedLocationClient.getCurrentLocation(
+            Priority.PRIORITY_HIGH_ACCURACY,
+            null
+        ).addOnSuccessListener { location ->
+            if (location != null) {
+                Log.d("ZagShot", "Current location: ${location.latitude}, ${location.longitude}")
+                onLocationReceived(location.latitude, location.longitude)
+            } else {
+                Toast.makeText(this, "Unable to get current location.", Toast.LENGTH_SHORT).show()
             }
+        }
     }
 }
