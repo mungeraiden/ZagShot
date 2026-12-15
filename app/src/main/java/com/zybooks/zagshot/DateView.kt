@@ -15,7 +15,9 @@ import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.appbar.MaterialToolbar
 import java.io.File
-
+import android.graphics.Bitmap
+import android.graphics.Matrix
+import androidx.exifinterface.media.ExifInterface
 class DateView : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,7 +97,38 @@ class DateView : AppCompatActivity() {
         if(matchingPhoto != null){
             val photoFile = File(filesDir, matchingPhoto.image)
             val bitmap = BitmapFactory.decodeFile(photoFile.absolutePath)
-            pic.setImageBitmap(bitmap)
+
+            val exif = ExifInterface(photoFile.absolutePath)
+            val orientation = exif.getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
+
+            val matrix = Matrix()
+
+            when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+                ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+                ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+            }
+
+            val correctedBitmap = if (!matrix.isIdentity) {
+                Bitmap.createBitmap(
+                    bitmap,
+                    0,
+                    0,
+                    bitmap.width,
+                    bitmap.height,
+                    matrix,
+                    true
+                )
+            } else {
+                bitmap
+            }
+
+            pic.setImageBitmap(correctedBitmap)
             result.setText("Challenge " + matchingPhoto.status + "ed")
         }else{
             android.util.Log.d("ZagShotPhoto", "No CSV row matched date [$targetDate]")
@@ -107,23 +140,31 @@ class DateView : AppCompatActivity() {
 
 
         pic.setOnLongClickListener {
-            val fileLocation = matchingPhoto?.image
             if (matchingPhoto != null) {
-                val imageFile = File(filesDir, "images/$fileLocation")
+                val imageFile = File(filesDir, matchingPhoto.image)
 
-                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", imageFile)
+                if (imageFile.exists()) {
+                    val uri = FileProvider.getUriForFile(
+                        this,
+                        "$packageName.fileprovider",
+                        imageFile
+                    )
 
-                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "image/*"
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "image/*"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+
+                    startActivity(Intent.createChooser(shareIntent, "Share Photo"))
+                } else {
+                    android.util.Log.e(
+                        "ZagShotShare",
+                        "Image file not found: ${imageFile.absolutePath}"
+                    )
                 }
-
-                startActivity(Intent.createChooser(shareIntent, "Share Photo"))
             }
             true
         }
-
         }
-
 }

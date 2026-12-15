@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.CalendarView
+import android.widget.Toast
 import android.widget.VideoView
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.OptIn
@@ -76,35 +77,77 @@ class CalendarView : AppCompatActivity() {
         }
 
         val photos = getPhotoFiles()
-
-        val clips = photos.map {photo ->
-            val mediaItem = MediaItem.Builder().setUri(Uri.fromFile(photo)).setImageDurationMs(1000).build()
-            EditedMediaItem.Builder(mediaItem).setFrameRate(30).build()
-        }
-        val sequence = EditedMediaItemSequence.withVideoFrom(clips)
-        val composition = Composition.Builder(sequence).build()
-        val outputFile = File(cacheDir, "slideshow.mp4")
         val slideshowVideo = findViewById<VideoView>(R.id.slideshow_video)
-        slideshowVideo.setOnClickListener {
-            slideshowVideo.seekTo(0)
-            slideshowVideo.start()
-        }
-        val transformer = Transformer.Builder(this).addListener(object : Transformer.Listener {
-            override fun onCompleted(
-                composition: Composition,
-                exportResult: ExportResult
-            ) {
-                super.onCompleted(composition, exportResult)
-                slideshowVideo.setOnPreparedListener { slideshowVideo.seekTo(1) }
-                slideshowVideo.setVideoPath(outputFile.absolutePath)
+
+        if (photos.isEmpty()) {
+            Log.d("CalendarView", "No successful photos available for slideshow")
+        } else {
+            val clips = photos.map { photo ->
+                val mediaItem = MediaItem.Builder()
+                    .setUri(Uri.fromFile(photo))
+                    .setImageDurationMs(1000)
+                    .build()
+
+                EditedMediaItem.Builder(mediaItem)
+                    .setFrameRate(30)
+                    .build()
             }
-        }).build()
-        transformer.start(composition, outputFile.absolutePath)
 
-            slideshowVideo.setOnLongClickListener {
-                val imageFile = File(cacheDir, "slideshow.mp4")
+            val sequence = EditedMediaItemSequence.withVideoFrom(clips)
+            val composition = Composition.Builder(sequence).build()
 
-                val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", imageFile)
+            val outputFile = File(cacheDir, "slideshow.mp4")
+
+            slideshowVideo.setOnClickListener {
+                slideshowVideo.seekTo(0)
+                slideshowVideo.start()
+            }
+
+            val transformer = Transformer.Builder(this)
+                .addListener(object : Transformer.Listener {
+                    override fun onCompleted(
+                        composition: Composition,
+                        exportResult: ExportResult
+                    )
+                    {
+                        super.onCompleted(composition, exportResult)
+
+                        slideshowVideo.setOnPreparedListener {
+                            slideshowVideo.seekTo(0)
+                            slideshowVideo.start()
+                        }
+
+                        slideshowVideo.setVideoPath(outputFile.absolutePath)
+                    }
+                    override fun onError(
+                        composition: Composition,
+                        exportResult: ExportResult,
+                        exportException: androidx.media3.transformer.ExportException
+                    ) {
+                        super.onError(composition, exportResult, exportException)
+                        Log.e("CalendarView", "Slideshow export failed", exportException)
+                    }
+                })
+                .build()
+
+            transformer.start(composition, outputFile.absolutePath)
+        }
+
+        slideshowVideo.setOnLongClickListener {
+            val videoFile = File(cacheDir, "slideshow.mp4")
+
+            if (!videoFile.exists() || videoFile.length() == 0L) {
+                Toast.makeText(
+                    this,
+                    "Slideshow is not ready yet.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                val uri = FileProvider.getUriForFile(
+                    this,
+                    "$packageName.fileprovider",
+                    videoFile
+                )
 
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "video/mp4"
@@ -113,17 +156,38 @@ class CalendarView : AppCompatActivity() {
                 }
 
                 startActivity(Intent.createChooser(shareIntent, "Share Video"))
+            }
+
             true
         }
     }
 
     private fun getPhotoFiles(): List<File> {
-        val imagesFolder = File(filesDir,"images")
-        val files = imagesFolder.listFiles().orEmpty()
-        val photos = files.filter{ it.extension == "jpg"}
-        return photos
+        val csvFile = File(filesDir, "photos.csv")
+
+        if (!csvFile.exists()) {
+            return emptyList()
+        }
+
+        return csvFile.readLines()
+            .drop(1)
+            .mapNotNull { line ->
+                val columns = line.split(",", limit = 5)
+
+                if (columns.size < 5) {
+                    return@mapNotNull null
+                }
+
+                val imagePath = columns[1]
+                val status = columns[4]
+
+                if (status != "pass") {
+                    return@mapNotNull null
+                }
+
+                val photoFile = File(filesDir, imagePath)
+
+                if (photoFile.exists()) photoFile else null
+            }
     }
-
-
-
 }
