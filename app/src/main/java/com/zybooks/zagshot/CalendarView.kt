@@ -113,8 +113,7 @@ class CalendarView : AppCompatActivity() {
                         super.onCompleted(composition, exportResult)
 
                         slideshowVideo.setOnPreparedListener {
-                            slideshowVideo.seekTo(0)
-                            slideshowVideo.start()
+                            slideshowVideo.seekTo(1)
                         }
 
                         slideshowVideo.setVideoPath(outputFile.absolutePath)
@@ -179,11 +178,6 @@ class CalendarView : AppCompatActivity() {
                 }
 
                 val imagePath = columns[1]
-                val status = columns[4]
-
-                if (status != "pass") {
-                    return@mapNotNull null
-                }
 
                 val photoFile = File(filesDir, imagePath)
 
