@@ -32,7 +32,7 @@ android {
 }
 
 dependencies {
-    implementation("androidx.media3:media3-transformer:1.11.1")
+    implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
@@ -43,4 +43,5 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     implementation(libs.play.services.location)
+    implementation(libs.androidx.exifinterface)
 }

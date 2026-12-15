@@ -33,6 +33,9 @@ import android.util.Log
 import android.widget.ImageView
 import org.w3c.dom.Text
 import com.google.android.gms.location.Priority
+import androidx.exifinterface.media.ExifInterface
+import android.graphics.Matrix
+import android.graphics.Bitmap
 class MainActivity : AppCompatActivity() {
     private lateinit var cameraButton: Button
     private var currentPhotoFile: File? = null
@@ -237,9 +240,38 @@ class MainActivity : AppCompatActivity() {
         }
 
         if(matchingPhoto != null){
+//            val photoFile = File(filesDir, matchingPhoto.image)
+//            val bitmap = BitmapFactory.decodeFile(photoFile.absolutePath)
+//            pic.setImageBitmap(bitmap)
             val photoFile = File(filesDir, matchingPhoto.image)
+
             val bitmap = BitmapFactory.decodeFile(photoFile.absolutePath)
-            pic.setImageBitmap(bitmap)
+
+            val exif = ExifInterface(photoFile.absolutePath)
+            val orientation = exif.getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
+
+            val matrix = Matrix()
+
+            when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+                ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            }
+
+            val rotatedBitmap = Bitmap.createBitmap(
+                bitmap,
+                0,
+                0,
+                bitmap.width,
+                bitmap.height,
+                matrix,
+                true
+            )
+
+            pic.setImageBitmap(rotatedBitmap)
         }else{
             android.util.Log.d("ZagShotPhoto", "No CSV row matched date [$targetDate]")
         }
